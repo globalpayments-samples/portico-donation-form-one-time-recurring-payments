@@ -78,7 +78,13 @@ public class ProcessPaymentServlet extends HttpServlet {
             }
         }
 
-        JsonObject body = JsonParser.parseString(sb.toString()).getAsJsonObject();
+        JsonObject body;
+        try {
+            body = JsonParser.parseString(sb.toString()).getAsJsonObject();
+        } catch (RuntimeException e) {
+            // Empty body, invalid JSON or a JSON value that is not an object
+            body = new JsonObject();
+        }
         String paymentType = getStr(body, "payment_type");
 
         if (paymentType == null || paymentType.isEmpty()) {
@@ -117,7 +123,12 @@ public class ProcessPaymentServlet extends HttpServlet {
                 throw new ApiException("Missing payment reference");
             if (amountStr == null || amountStr.isEmpty())
                 throw new ApiException("Invalid amount");
-            BigDecimal amount = new BigDecimal(amountStr);
+            BigDecimal amount;
+            try {
+                amount = new BigDecimal(amountStr);
+            } catch (NumberFormatException e) {
+                throw new ApiException("Invalid amount");
+            }
             if (amount.compareTo(BigDecimal.ZERO) <= 0)
                 throw new ApiException("Invalid amount");
             if (firstName == null || firstName.isEmpty())
@@ -197,7 +208,12 @@ public class ProcessPaymentServlet extends HttpServlet {
             String amountStr = getStr(body, "amount");
             if (amountStr == null || amountStr.isEmpty())
                 throw new ApiException("Invalid amount");
-            BigDecimal amount = new BigDecimal(amountStr);
+            BigDecimal amount;
+            try {
+                amount = new BigDecimal(amountStr);
+            } catch (NumberFormatException e) {
+                throw new ApiException("Invalid amount");
+            }
             if (amount.compareTo(BigDecimal.ZERO) <= 0)
                 throw new ApiException("Invalid amount");
 
